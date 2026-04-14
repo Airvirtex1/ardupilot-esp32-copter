@@ -8,11 +8,11 @@ ESP32_SPIBUS VSPI_HOST 1               GPIO_NUM_23 GPIO_NUM_19 GPIO_NUM_18
 # SPI Devices
 #            Name                Bus   Device  ChipSel      Mode LoSpeed HiSpeed
 ESP32_SPIDEV bmp280              0     0       GPIO_NUM_26  3    1*MHZ   1*MHZ
-ESP32_SPIDEV mpu9250             0     1       GPIO_NUM_5   0    2*MHZ   8*MHZ
+# ESP32_SPIDEV mpu9250             0     1       GPIO_NUM_5   0    2*MHZ   8*MHZ
 
 # i2c Buses
 #             Port       SDA         SCL          SPEED    INTERNAL SOFT
-ESP32_I2CBUS  I2C_NUM_0  GPIO_NUM_13 GPIO_NUM_12  400*KHZ  true     false
+ESP32_I2CBUS  I2C_NUM_0  GPIO_NUM_21 GPIO_NUM_22  400*KHZ  true     false
 
 # no airspeed sensor
 define AP_AIRSPEED_ENABLED 0
@@ -46,7 +46,7 @@ define HAL_INS_MPU9250_NAME "mpu9250"
 # define INS_TIMING_DEBUG 1 //define this to see all the imu-resets and temp resets and imu timing info on the console.
 
 #-----INS/IMU-----
-IMU Invensense SPI:mpu9250 ROTATION_NONE
+IMU Invensense I2C:0:0x68 ROTATION_NONE
 # IMU Invensense SPI:mpu9250 ROTATION_180
 define HAL_INS_DEFAULT HAL_INS_MPU9250_SPI
 define INS_MAX_INSTANCES 3  # only here for binary identicality
@@ -77,7 +77,8 @@ ESP32_RCOUT GPIO_NUM_27
 ESP32_RCOUT GPIO_NUM_33
 ESP32_RCOUT GPIO_NUM_32
 ESP32_RCOUT GPIO_NUM_22
-ESP32_RCOUT GPIO_NUM_21
+# ESP32_RCOUT GPIO_NUM_21
+
 
 # rcin on what pin?
 define HAL_ESP32_RCIN GPIO_NUM_4
@@ -90,12 +91,14 @@ define AP_FILESYSTEM_ESP32_ENABLED 1
 
 # Do u want to use mmc or spi mode for the sd card, this is board specific ,
 #  as mmc uses specific pins but is quicker,
-define HAL_ESP32_SDMMC 1
+# define HAL_ESP32_SDMMC 1
 # and spi is more flexible pinouts....  dont forget vspi/hspi should be selected to NOT conflict with SPI_BUSES above
-# define HAL_ESP32_SDSPI {.host=VSPI_HOST, .dma_ch=2, .mosi=GPIO_NUM_2, .miso=GPIO_NUM_15, .sclk=GPIO_NUM_14, .cs=GPIO_NUM_21}
+define HAL_ESP32_SDSPI {.host=HSPI_HOST, .dma_ch=2, .mosi=GPIO_NUM_13, .miso=GPIO_NUM_12, .sclk=GPIO_NUM_14, .cs=GPIO_NUM_15}
 
 define HAL_ESP32_SDCARD 1
 define LOGGER_MAVLINK_SUPPORT 1
+define AP_FILESYSTEM_ESP32_ENABLED 1
+define HAL_LOGGING_BACKENDS_DEFAULT 1
 
 # this becomes the default value for the ardupilot param LOG_BACKEND_TYPE, which most ppl want to be 1, for log-to-flash
 # setting to 2 means log-over-mavlink to a companion computer etc.
